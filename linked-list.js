@@ -42,8 +42,21 @@ function LinkedList() {
         return tail.value;
     }
 
+    function pop() {
+        if (head === null) {
+            return undefined;
+        }
+        const oldHead = head.value;
+        // console.log("old head: " + oldHead)
+        head = head.nextNode;
+        // console.log("new head " + head.value)
+        return oldHead;
+    }
+
+
+
     // THIS FUNCTION WILL BE USED FOR ITERATING THROUGH THE LINKED LIST, IT PERFORMS CALLBACKS FOR WHATEVER TASK YOU ASK IT TO
-    function iterate(node, nextIteration, nullIteration) { //not returned so that it cannot be called manually
+    function iterate(node, nextIteration, nullIteration = () => { }) {
         if (head === null) {
             return undefined
         }
@@ -73,10 +86,77 @@ function LinkedList() {
         iterate(head, nextIteration, nullIteration);
         return printString;
 
+    }
+
+    function size() {
+        let totalSize = 0;
+
+        function nextIteration(node) {
+            totalSize++;
+        }
+
+        iterate(head, nextIteration);
+        return totalSize;
+    }
+
+    function findIndex(value) {
+        let index = 0;
+
+        function nextIteration(node) {
+            if (value === node.value) {
+                throw { value: index }
+            }
+            index++;
+        }
+        try {
+            iterate(head, nextIteration);
+        } catch (e) {
+            return e.value;
+        };
+
+        return -1;
+    }
+
+    function contains(value) {
+
+        function nextIteration(node) {
+            if (value === node.value) {
+                throw { value: true }
+            }
+        }
+        try {
+            iterate(head, nextIteration);
+        } catch (e) {
+            return e.value;
+        };
+
+        return false;
 
     }
 
-    return { head, tail, append, prepend, return_head, return_tail, toString };
+    function at(index) {
+        let indexCount = 0;
+
+        function nextIteration(node) {
+            if (indexCount === index) {
+                // console.log(indexCount, index)
+                throw { value: node.value } // we have to do this instead of return because return won't end the recursive function
+            } else {
+                indexCount++;
+            }
+        }
+
+        try {
+            iterate(head, nextIteration);
+        } catch (e) {
+            return e.value;
+        };
+
+        return undefined; //return undefined if the try catch fails (the index provided is larger than the linked list)
+
+    }
+
+    return { head, tail, append, prepend, return_head, return_tail, toString, size, at, pop, contains, findIndex }; // iterate() not returned so that it cannot be called manually
 }
 
 function createNode() {
@@ -102,4 +182,15 @@ linked1.prepend(44);
 console.log("head: " + linked1.return_head())
 console.log("tail: " + linked1.return_tail())
 console.log(linked1.toString())
+console.log("linkedlist size: " + linked1.size());
+
+const index = 3;
+console.log("linkedlist index " + index + ": " + linked1.at(index));
+console.log("popping head..old head is " + linked1.pop())
+
+const containsValue = 2
+console.log("does list contain " + containsValue + "?: " + linked1.contains(containsValue))
+
+console.log(linked1.toString())
+console.log(linked1.findIndex(32))
 // console.log()
